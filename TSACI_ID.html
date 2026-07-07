@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<!-- 
+  =======================================================================
+  📁 DOSYA: index.html
+  AÇIKLAMA: Projenin ana iskeleti. Gerçek bir projede <style> ve <script> 
+  etiketleri dışarıdan <link rel="stylesheet" href="css/style.css"> ve 
+  <script type="module" src="js/app.js"> olarak çağrılır.
+  =======================================================================
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSACI ID - Enterprise Edition</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans'], mono: ['Space Grotesk'] } } }
+    }
+  </script>
+
+  <style>
+    /* =======================================================================
+      📁 DOSYA: css/style.css
+      AÇIKLAMA: Özel animasyonlar, 3D motoru CSS kuralları ve efektler.
+      =======================================================================
+    */
+    :root {
+      --card-depth: 1000px;
+      --transition-speed: 0.15s;
+    }
+
+    /* Core 3D Engine CSS */
+    .perspective-container { perspective: var(--card-depth); }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform var(--transition-speed) cubic-bezier(0.25, 0.8, 0.25, 1);
+      will-change: transform;
+    }
+
+    /* Materials */
+    .glass-material {
+      background: rgba(10, 15, 30, 0.6);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    .hologram-overlay {
+      background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.03) 75%, transparent 100%);
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+    }
+
+    /* Minimalist Photo Placeholder Animations */
+    @keyframes scan-line {
+      0% { transform: translateY(-100%); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(100%); opacity: 0; }
+    }
+    .scanner-beam {
+      background: linear-gradient(to bottom, transparent, rgba(56, 189, 248, 0.8), transparent);
+      animation: scan-line 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* UI Animations */
+    @keyframes pulse-status {
+      0%, 100% { opacity: 0.5; box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+      50% { opacity: 1; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+    }
+    .status-active { animation: pulse-status 2s infinite; }
+
+    /* Custom Scrollbar for side panel */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-[#05050a] text-slate-100 font-sans min-h-screen flex flex-col items-center justify-center overflow-hidden">
+
+  <!-- Ambient Background -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-[-20%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-blue-900/10 blur-[120px]"></div>
+    <div class="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-purple-900/10 blur-[150px]"></div>
+  </div>
+
+  <main class="w-full max-w-7xl mx-auto px-6 py-12 z-10 flex flex-col lg:flex-row gap-12 items-center justify-center min-h-screen">
+    
+    <!-- SYSTEM INITIALIZATION OVERLAY (Mock API Loading) -->
+    <div id="system-loader" class="fixed inset-0 z-50 bg-[#05050a] flex flex-col items-center justify-center transition-opacity duration-500">
+      <div class="w-16 h-16 border-t-2 border-r-2 border-blue-500 rounded-full animate-spin"></div>
+      <p class="mt-4 font-mono text-xs tracking-widest text-blue-400">CONNECTING TO TSACI SECURE SERVERS...</p>
+      <div class="w-48 h-1 bg-slate-900 mt-4 rounded-full overflow-hidden">
+        <div id="loading-bar" class="h-full bg-blue-500 w-0 transition-all duration-[2000ms] ease-out"></div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- COMPONENT: 3D STUDENT ID CARD             -->
+    <!-- ========================================== -->
+    <section class="perspective-container flex-shrink-0 relative group">
+      
+      <!-- Interactive Card Element -->
+      <div id="tsaci-card" class="relative w-[380px] h-[240px] rounded-[20px] overflow-hidden glass-material preserve-3d cursor-crosshair">
+        
+        <!-- Dynamic Lighting Layer (Updated by JS) -->
+        <div id="card-lighting" class="absolute inset-0 hologram-overlay z-10 opacity-60"></div>
+        
+        <!-- Background Grid Pattern -->
+        <div class="absolute inset-0 opacity-[0.03] z-0" style="background-image: linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+
+        <!-- Card Content (Depth layers applied via CSS transform Z) -->
+        <div class="absolute inset-0 p-5 flex flex-col justify-between z-20">
+          
+          <!-- Header Area -->
+          <div class="flex justify-between items-start" style="transform: translateZ(30px);">
+            <div class="flex items-center gap-3">
+              <!-- Geometric TSACI Logo Placeholder -->
+              <div class="w-10 h-10 rounded-lg border border-blue-500/30 bg-blue-500/10 flex items-center justify-center backdrop-blur-sm relative overflow-hidden">
+                <div class="absolute inset-0 bg-blue-400/20 rotate-45 transform scale-150"></div>
+                <span class="font-mono font-bold text-blue-300 text-xs relative z-10">TS</span>
+              </div>
+              <div>
+                <h2 class="text-[10px] font-mono font-black tracking-widest text-slate-100 leading-tight">TURKMEN STATE ARCHITECTURE<br>AND CONSTRUCTION INSTITUTE</h2>
+                <p class="text-[7px] font-mono tracking-[0.2em] text-blue-400 mt-0.5">SECURE DIGITAL IDENTIFICATION</p>
+              </div>
+            </div>
+            <!-- NFC/RFID Icon -->
+            <i data-lucide="nfc" class="w-4 h-4 text-slate-500"></i>
+          </div>
+
+          <!-- Mid Section: Data & Minimalist Photo Block -->
+          <div class="flex items-end justify-between mt-4" style="transform: translateZ(40px);">
+            
+            <!-- Left: Empty Geometric Photo Placeholder -->
+            <div class="w-24 h-28 relative flex-shrink-0">
+              <!-- Tech border design -->
+              <div class="absolute inset-0 border border-slate-700/50 rounded-lg bg-slate-900/50 backdrop-blur-md overflow-hidden">
+                <!-- Corner accents -->
+                <div class="absolute top-0 left-0 w-2 h-2 border-t border-l border-blue-400"></div>
+                <div class="absolute top-0 right-0 w-2 h-2 border-t border-r border-blue-400"></div>
+                <div class="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-blue-400"></div>
+                <div class="absolute bottom-0 right-0 w-2 h-2 border-b border-r border-blue-400"></div>
+                
+                <!-- Center Crosshair/Focus mark -->
+                <div class="absolute inset-0 flex items-center justify-center opacity-30">
+                  <div class="w-4 h-[1px] bg-blue-400"></div>
+                  <div class="absolute w-[1px] h-4 bg-blue-400"></div>
+                </div>
+
+                <!-- Animated Scanner Beam -->
+                <div class="absolute inset-0 w-full h-full scanner-beam"></div>
+              </div>
+              <div class="absolute -bottom-2 w-full text-center">
+                <span class="text-[6px] font-mono text-slate-500 bg-[#0a0f1e] px-1">BIOMETRIC DATA</span>
+              </div>
+            </div>
+
+            <!-- Right: Student Data -->
+            <div class="flex flex-col gap-2.5 w-full pl-4 text-right">
+              <div>
+                <p class="text-[7px] font-mono text-slate-500 tracking-widest uppercase">Student Name</p>
+                <p id="ui-name" class="text-sm font-bold text-white uppercase tracking-wide">Rovschen Nurgeldiyevich</p>
+              </div>
+              <div>
+                <p class="text-[7px] font-mono text-slate-500 tracking-widest uppercase">Faculty</p>
+                <p id="ui-faculty" class="text-[10px] font-semibold text-blue-300 uppercase tracking-wider">Software Engineering</p>
+              </div>
+              <div class="flex justify-end gap-4">
+                <div>
+                  <p class="text-[7px] font-mono text-slate-500 tracking-widest uppercase">ID Number</p>
+                  <p id="ui-id" class="text-[10px] font-mono text-slate-200">TSACI-2026-SE-091</p>
+                </div>
+                <div>
+                  <p class="text-[7px] font-mono text-slate-500 tracking-widest uppercase">Valid Thru</p>
+                  <p class="text-[10px] font-mono text-slate-200">07/2029</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Area -->
+          <div class="flex items-center justify-between border-t border-slate-700/50 pt-2 mt-4" style="transform: translateZ(20px);">
+            <!-- Simulated Barcode -->
+            <div class="h-4 flex items-end gap-[2px] opacity-60">
+              <div class="w-1 h-full bg-slate-300"></div><div class="w-[2px] h-[80%] bg-slate-300"></div><div class="w-[3px] h-full bg-slate-300"></div>
+              <div class="w-[1px] h-[90%] bg-slate-300"></div><div class="w-[2px] h-[70%] bg-slate-300"></div><div class="w-1 h-full bg-slate-300"></div>
+              <div class="w-[2px] h-[80%] bg-slate-300"></div><div class="w-[1px] h-full bg-slate-300"></div><div class="w-[3px] h-[90%] bg-slate-300"></div>
+            </div>
+            
+            <div class="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+              <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-active"></div>
+              <span class="text-[8px] font-mono font-bold text-emerald-400 tracking-wider">ACTIVE</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      
+      <!-- Environmental shadow under the card -->
+      <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[80%] h-4 bg-blue-900/40 blur-xl rounded-[100%] pointer-events-none transition-all duration-300 group-hover:bg-blue-600/50 group-hover:w-[90%]"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- COMPONENT: CONTROL PANEL                  -->
+    <!-- ========================================== -->
+    <aside class="w-full lg:w-[350px] bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-xl flex flex-col gap-5">
+      <div class="border-b border-slate-800 pb-3">
+        <h3 class="text-xs font-mono font-bold tracking-widest text-blue-400 uppercase">System Config</h3>
+        <p class="text-[10px] text-slate-500 mt-1">Real-time data injection module</p>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <!-- Input Group -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-mono text-slate-400 uppercase">Subject Name</label>
+          <input id="input-name" type="text" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 transition-colors" />
+        </div>
+        
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-mono text-slate-400 uppercase">Faculty Code</label>
+          <input id="input-faculty" type="text" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 transition-colors" />
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-mono text-slate-400 uppercase">Engine Sensitivity (Gyro)</label>
+          <input id="input-gyro" type="range" min="5" max="40" class="w-full accent-blue-500" />
+        </div>
+      </div>
+
+      <div class="mt-auto pt-4 border-t border-slate-800">
+        <button id="btn-export" class="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg text-xs font-bold transition-all shadow-lg shadow-blue-900/20">
+          <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+          LOG DATA TO CONSOLE
+        </button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- 
+    =======================================================================
+    📁 JAVASCRIPT MODÜLLERİ (SİMÜLASYON)
+    Gerçek projede "js/config.js", "js/engine.js" ve "js/app.js" olarak ayrılır.
+    =======================================================================
+  -->
+  <script>
+    // -----------------------------------------------------------------
+    // 📁 MODULE 1: js/config.js
+    // Görevi: Uygulama ayarlarını ve başlangıç (mock) verilerini tutar.
+    // -----------------------------------------------------------------
+    const AppConfig = {
+      defaultData: {
+        name: "Rovschen Nurgeldiyevich",
+        faculty: "Software Engineering",
+        id: "TSACI-2026-SE-091"
+      },
+      engine: {
+        basePerspective: 1000,
+        defaultMaxTilt: 20,
+        scaleOnHover: 1.05
+      }
+    };
+
+    // -----------------------------------------------------------------
+    // 📁 MODULE 2: js/engine3d.js
+    // Görevi: Mouse/Touch kordinatlarını 3D Transform matrisine çevirir.
+    // Nesne Yönelimli (OOP) Yaklaşım kullanılmıştır.
+    // -----------------------------------------------------------------
+    class TiltEngine {
+      constructor(cardSelector, lightingSelector) {
+        this.card = document.querySelector(cardSelector);
+        this.lighting = document.querySelector(lightingSelector);
+        this.maxTilt = AppConfig.engine.defaultMaxTilt;
+        this.isActive = false;
+        
+        this.bindEvents();
+      }
+
+      setSensitivity(val) {
+        this.maxTilt = parseInt(val);
+      }
+
+      calculate(clientX, clientY) {
+        const rect = this.card.getBoundingClientRect();
+        const width = rect.width;
+        const height = rect.height;
+        
+        // Merkeze göre hesaplama
+        const mouseX = clientX - rect.left - (width / 2);
+        const mouseY = clientY - rect.top - (height / 2);
+
+        const xPercent = mouseX / (width / 2);
+        const yPercent = mouseY / (height / 2);
+
+        return {
+          tiltX: -(yPercent * this.maxTilt).toFixed(2),
+          tiltY: (xPercent * this.maxTilt).toFixed(2),
+          shineX: ((xPercent + 1) * 50).toFixed(1),
+          shineY: ((yPercent + 1) * 50).toFixed(1)
+        };
+      }
+
+      apply(metrics) {
+        // Hardware Acceleration ile CSS güncellemesi
+        this.card.style.transform = `perspective(${AppConfig.engine.basePerspective}px) rotateX(${metrics.tiltX}deg) rotateY(${metrics.tiltY}deg) scale3d(${AppConfig.engine.scaleOnHover}, ${AppConfig.engine.scaleOnHover}, ${AppConfig.engine.scaleOnHover})`;
+        
+        // Işık/Parlama (Glint) Efekti
+        this.lighting.style.background = `radial-gradient(circle at ${metrics.shineX}% ${metrics.shineY}%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%)`;
+      }
+
+      reset() {
+        this.card.style.transform = `perspective(${AppConfig.engine.basePerspective}px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        this.lighting.style.background = `linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 50%, transparent 100%)`;
+      }
+
+      bindEvents() {
+        // Desktop
+        this.card.addEventListener("mousemove", (e) => {
+          this.isActive = true;
+          requestAnimationFrame(() => this.isActive && this.apply(this.calculate(e.clientX, e.clientY)));
+        });
+        this.card.addEventListener("mouseleave", () => {
+          this.isActive = false;
+          this.reset();
+        });
+
+        // Mobile
+        this.card.addEventListener("touchmove", (e) => {
+          if (e.touches.length > 0) {
+            this.isActive = true;
+            this.apply(this.calculate(e.touches[0].clientX, e.touches[0].clientY));
+          }
+        });
+        this.card.addEventListener("touchend", () => {
+          this.isActive = false;
+          this.reset();
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------
+    // 📁 MODULE 3: js/ui.js
+    // Görevi: HTML'deki form verilerini 3D karta bağlar ve yönetir.
+    // -----------------------------------------------------------------
+    class UIManager {
+      constructor(engineInstance) {
+        this.engine = engineInstance;
+        
+        // UI Elements
+        this.uiName = document.getElementById('ui-name');
+        this.uiFaculty = document.getElementById('ui-faculty');
+        
+        // Inputs
+        this.inputName = document.getElementById('input-name');
+        this.inputFaculty = document.getElementById('input-faculty');
+        this.inputGyro = document.getElementById('input-gyro');
+        this.btnExport = document.getElementById('btn-export');
+      }
+
+      init() {
+        // Verileri Yükle
+        this.inputName.value = AppConfig.defaultData.name;
+        this.inputFaculty.value = AppConfig.defaultData.faculty;
+        this.inputGyro.value = AppConfig.engine.defaultMaxTilt;
+
+        // Olay Dinleyicileri (Event Listeners)
+        this.inputName.addEventListener('input', (e) => this.uiName.textContent = e.target.value || 'UNKNOWN SUBJECT');
+        this.inputFaculty.addEventListener('input', (e) => this.uiFaculty.textContent = e.target.value || 'UNASSIGNED');
+        this.inputGyro.addEventListener('input', (e) => this.engine.setSensitivity(e.target.value));
+
+        this.btnExport.addEventListener('click', () => {
+          console.table({
+            Name: this.inputName.value,
+            Faculty: this.inputFaculty.value,
+            EngineSensitivity: this.inputGyro.value
+          });
+          alert("Data logged to browser console! (F12)");
+        });
+      }
+    }
+
+    // -----------------------------------------------------------------
+    // 📁 MODULE 4: js/app.js (ENTRY POINT)
+    // Görevi: Sayfa yüklendiğinde simülasyonu başlatır.
+    // -----------------------------------------------------------------
+    document.addEventListener("DOMContentLoaded", () => {
+      // İkonları Yükle
+      lucide.createIcons();
+
+      // Sistemi Başlat
+      const engine = new TiltEngine('#tsaci-card', '#card-lighting');
+      const ui = new UIManager(engine);
+      ui.init();
+
+      // Sahte Yükleme Ekranı Simülasyonu (Profesyonel hissiyat için)
+      const loader = document.getElementById('system-loader');
+      const bar = document.getElementById('loading-bar');
+      
+      setTimeout(() => { bar.style.width = '100%'; }, 100);
+      setTimeout(() => {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 500);
+      }, 2100);
+    });
+  </script>
+</body>
+</html>

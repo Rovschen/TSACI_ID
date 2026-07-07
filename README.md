@@ -8,9 +8,12 @@
 
   <!-- Live Demo Button -->
   
-  <a href="https://rovschen.github.io/TSACI_ID/index.html">
-    <img src="https://img.shields.io/badge/🚀_LAUNCH_LIVE_DEMO-blue?style=for-the-badge&logo=appveyor" alt="Live Demo">
+  <div align="center">
+  <a href="https://rovschen.github.io/TSACI_ID/">
+    <img src="https://img.shields.io/badge/▶%20LAUNCH%20LIVE%20DEMO%20//%20TRY%20IT%20NOW-🚀-success?style=for-the-badge&logo=vercel&logoColor=white" width="400" />
   </a>
+</div>
+
 
   <br>
   <br>

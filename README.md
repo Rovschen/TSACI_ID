@@ -6,7 +6,7 @@
 
   <br>
 
-  <!-- Canlı Demo Butonu -->
+  <!-- Live Demo Button -->
   <a href="index.html">
     <img src="https://img.shields.io/badge/🚀_LAUNCH_LIVE_DEMO-blue?style=for-the-badge&logo=appveyor" alt="Live Demo">
   </a>
@@ -22,40 +22,40 @@
 
 ---
 
-## 🛸 Proje Hakkında
-Bu proje, **TSACI** (Turkmen State Architecture and Construction Institute) öğrencilerinin kimlik kartlarını dijital bir sanat eserine dönüştürür. Geleneksel ve statik tasarımları geride bırakarak, kullanıcı etkileşimiyle hayat bulan fütüristik bir arayüz sunar.
+## 🛸 Project Overview
+This project transforms the **TSACI** (Turkmen State Architecture and Construction Institute) student identity card into a digital work of art. Moving beyond traditional, static designs, it offers a futuristic, interactive interface that comes to life with user movement.
 
-## 🌟 Neden Bu Proje "WOW"?
+## 🌟 Why this project is "WOW"?
 
-* 🛸 **3D Tilt Engine**: Hiçbir dış kütüphane kullanılmadan, tamamen **saf JavaScript (Vanilla JS)** ile yazılmış özel 3D motoru.
-* 💎 **Glassmorphism 2.0**: Gelişmiş cam ve derinlik algısı.
-* ✨ **Parallax Shine Effect**: Farenin konumuna göre hareket eden metalik yansıma.
-* ⚡ **Zero-Dependency Performance**: Minimum boyut, maksimum hız.
+* 🛸 **3D Tilt Engine**: No external libraries or third-party frameworks! A custom 3D rotation engine written entirely in **pure Vanilla JavaScript**. It provides realistic tilt angles based on your mouse movement.
+* 💎 **Glassmorphism 2.0**: Advanced `backdrop-filter` and layered `gradient` architecture for a stunning glass and depth perception.
+* ✨ **Parallax Shine Effect**: Life-like metallic/glossy light reflection (Glint) that slides dynamically across the card based on the mouse angle.
+* ⚡ **Zero-Dependency Performance**: Zero external libraries! Minimum file size, maximum FPS, and lightning-fast render performance.
 
 ---
 
-## 🛠️ Teknik Yetkinlik Matrisi
+## 🛠️ Technical Matrix
 
-| Teknoloji | Güçlendirdiği Alan | Detaylar |
+| Technology | Area of Strength | Details |
 | :--- | :--- | :--- |
-| **HTML5** | Semantik Mimari | SEO uyumlu, erişilebilir ve temiz DOM yapısı. |
-| **CSS3** | İleri Seviye Görsel | 3D Transforms & Keyframe Animations. |
-| **Vanilla JS** | Dinamik Matematik | Gelişmiş Mouse-Event optimizasyonu, Matrix hesaplamaları. |
+| **HTML5** | Semantic Architecture | SEO-friendly, accessible, and clean DOM structure. |
+| **CSS3** | High-End Visuals | 3D Transforms & Keyframe Animations. |
+| **Vanilla JS** | Dynamic Mathematics | Advanced Mouse-Event optimization, 3D Matrix rotation calculations. |
 
 ---
 
-## 🚀 Çalıştırma Rehberi
+## 🚀 Setup Guide
 
-Projeyi yerel bilgisayarında hemen denemek için:
+To experience the project locally on your machine:
 
-1. **Repoyu indir:** `git clone https://github.com/KULLANICI_ADIN/TSACI_ID.git`
-2. **Aç:** `index.html` dosyasını herhangi bir modern tarayıcıda aç.
-3. **Etkileşim:** Farenizi kartın üzerinde gezdirerek 3D efektini izle ve kutucuklara isim yazarak kartı canlı güncelle!
+1. **Clone the repo:** `git clone https://github.com/KULLANICI_ADIN/TSACI_ID.git`
+2. **Open:** Open `index.html` in any modern web browser.
+3. **Interact:** Move your mouse over the card to see the 3D effect, and type in the input fields to update the card in real-time!
 
 <br />
 
 <div align="center">
-  <h3>💡 Projeyi beğendiysen bir ⭐ bırakmayı unutma!</h3>
+  <h3>💡 Don't forget to leave a ⭐ if you like it!</h3>
   <br />
-  <sub>Geliştirici: Rovschen Nurgeldiyevich • © 2026</sub>
+  <sub>Developer: Rovschen Nurgeldiyevich • © 2026</sub>
 </div>
